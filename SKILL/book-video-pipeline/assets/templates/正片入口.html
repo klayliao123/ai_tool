@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=720, height=960" />
+    <title>正片 · {{BOOK_TITLE}}</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        width: 720px;
+        height: 960px;
+        overflow: hidden;
+        background: #000;
+        font-family: 'Noto Sans JP', sans-serif;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- 正片工程入口：720x960 / 30fps / {{DURATION}}s -->
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="{{DURATION}}"
+      data-width="720"
+      data-height="960"
+      data-fps="30"
+    >
+      <!-- 核心合成：{{SCENE_FILE}} -->
+      <div
+        id="read-main"
+        data-composition-id="read-main"
+        data-composition-src="{{SCENE_FILE}}"
+        data-start="0"
+        data-duration="{{DURATION}}"
+        data-track-index="1"
+        data-track-kind="graphics"
+      ></div>
+
+      <!-- 正文旁白，总时长 {{DURATION}} 秒 -->
+      <audio
+        id="narration"
+        class="clip"
+        src="{{AUDIO_FILE}}"
+        data-start="0"
+        data-duration="{{DURATION}}"
+        data-volume="1"
+        data-track-index="2"
+      ></audio>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      window.__timelines['main'] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

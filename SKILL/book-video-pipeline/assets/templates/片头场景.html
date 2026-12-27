@@ -1,0 +1,259 @@
+<template>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    #root { position: absolute; inset: 0; overflow: hidden; background: #000; }
+    body {
+      font-family: 'Noto Sans SC', 'Noto Sans CJK SC', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans JP', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .clip { position: absolute; }
+    .plate { inset: 0; overflow: hidden; }
+    .plate .kb { position: absolute; inset: 0; will-change: transform; }
+    .plate img,
+    .kb img {
+      position: absolute;
+      inset: 0;
+      width: 720px;
+      height: 960px;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+
+    /* 所有文字：粗白字 + 黑色阴影 */
+    .copy {
+      color: #fff;
+      font-weight: 900;
+      text-shadow: 0 3px 10px rgba(0, 0, 0, .95), 0 0 5px rgba(0, 0, 0, .9), 0 1px 2px #000;
+    }
+
+    /* ── 场景 1：15 块不规则玻璃碎片 ── */
+    #scene-shards { inset: 0; z-index: 1; }
+    #shards { position: absolute; inset: 0; }
+    .shard {
+      position: absolute;
+      inset: 0;
+      background-image: url('封面/碎片.png');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      will-change: transform, opacity;
+    }
+    .shard .glint {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(125deg, rgba(255, 255, 255, .34), rgba(255, 255, 255, 0) 45%);
+    }
+    #opening-copy {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 720px;
+      padding: 64px 36px 96px;
+      text-align: center;
+      z-index: 3;
+      background: linear-gradient(to top, rgba(0, 0, 0, .58), rgba(0, 0, 0, .22) 55%, rgba(0, 0, 0, 0));
+    }
+    #opening-cn { font-size: 56px; line-height: 1.14; letter-spacing: 2px; }
+    #opening-en { margin-top: 16px; font-size: 30px; line-height: 1.2; letter-spacing: 1px; }
+
+    /* ── 场景 2：6 张封面快速滚动 ── */
+    .book-page { inset: 0; overflow: hidden; z-index: 2; }
+    .book-copy {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 720px;
+      padding: 52px 28px 46px;
+      text-align: center;
+      z-index: 3;
+      background: linear-gradient(to bottom, rgba(0, 0, 0, .62), rgba(0, 0, 0, .30) 58%, rgba(0, 0, 0, 0));
+    }
+    .book-title { font-size: 66px; line-height: 1.12; letter-spacing: 1px; }
+    .book-author { margin-top: 14px; font-size: 30px; line-height: 1.2; letter-spacing: 1px; }
+
+    /* ── 场景 3：黑场 ── */
+    #blackout { inset: 0; background: #000; z-index: 4; }
+
+    /* ── 场景 4：本期书籍画面 ── */
+    #finale { inset: 0; z-index: 5; }
+    #finale-copy {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 720px;
+      padding: 44px 28px 46px;
+      text-align: center;
+      z-index: 3;
+      background: linear-gradient(to bottom, rgba(0, 0, 0, .48), rgba(0, 0, 0, .18) 58%, rgba(0, 0, 0, 0));
+    }
+    #finale-title { font-size: 76px; line-height: 1.12; letter-spacing: 1px; }
+    #finale-author { margin-top: 16px; font-size: 32px; line-height: 1.2; letter-spacing: 1px; }
+  </style>
+
+  <div
+    id="root"
+    data-composition-id="intro"
+    data-start="0"
+    data-duration="4.25"
+    data-width="720"
+    data-height="960"
+    data-fps="30"
+  >
+    <!-- 0 – 1.07s：碎片从不同方向拼成完整画面 + 底部片头文字 -->
+    <div id="scene-shards" class="clip" data-start="0" data-duration="1.07" data-track-index="1">
+      <div id="shards"></div>
+      <div id="opening-copy">
+        <div id="opening-cn" class="copy">今天分享的是..</div>
+        <div id="opening-en" class="copy">Today's sharing is...</div>
+      </div>
+    </div>
+
+    <!-- 1.08 – 2.13s：按上传顺序快速滚动 6 本书，每本 0.175s -->
+    <div id="book-01" class="clip book-page plate" data-start="1.080" data-duration="0.175" data-track-index="2">
+      <div class="kb"><img src="封面/悲惨世界封面.png" alt="" /></div>
+      <div class="book-copy"><div class="book-title copy">《悲惨世界》</div><div class="book-author copy">[法] 维克多·雨果 著</div></div>
+    </div>
+    <div id="book-02" class="clip book-page plate" data-start="1.255" data-duration="0.175" data-track-index="2">
+      <div class="kb"><img src="封面/红楼梦封面.png" alt="" /></div>
+      <div class="book-copy"><div class="book-title copy">《红楼梦》</div><div class="book-author copy">[清] 曹雪芹 著</div></div>
+    </div>
+    <div id="book-03" class="clip book-page plate" data-start="1.430" data-duration="0.175" data-track-index="2">
+      <div class="kb"><img src="封面/老人与海封面.png" alt="" /></div>
+      <div class="book-copy"><div class="book-title copy">《老人与海》</div><div class="book-author copy">[美] 欧内斯特·海明威 著</div></div>
+    </div>
+    <div id="book-04" class="clip book-page plate" data-start="1.605" data-duration="0.175" data-track-index="2">
+      <div class="kb"><img src="封面/百年孤独封面.png" alt="" /></div>
+      <div class="book-copy"><div class="book-title copy">《百年孤独》</div><div class="book-author copy">[哥伦比亚] 加西亚·马尔克斯 著</div></div>
+    </div>
+    <div id="book-05" class="clip book-page plate" data-start="1.780" data-duration="0.175" data-track-index="2">
+      <div class="kb"><img src="封面/三国演义封面.png" alt="" /></div>
+      <div class="book-copy"><div class="book-title copy">《三国演义》</div><div class="book-author copy">[明] 罗贯中 著</div></div>
+    </div>
+    <div id="book-06" class="clip book-page plate" data-start="1.955" data-duration="0.175" data-track-index="2">
+      <div class="kb"><img src="封面/战争与和平封面.png" alt="" /></div>
+      <div class="book-copy"><div class="book-title copy">《战争与和平》</div><div class="book-author copy">[俄] 列夫·托尔斯泰 著</div></div>
+    </div>
+
+    <!-- 2.13 – 2.34s：黑场 -->
+    <div id="blackout" class="clip" data-start="2.13" data-duration="0.21" data-track-index="3"></div>
+
+    <!-- 2.38 – 4.25s：本期书籍画面，顶部书名与作者，持续缓慢放大 -->
+    <div id="finale" class="clip plate" data-start="2.38" data-duration="1.87" data-track-index="4">
+      <div id="kb-final" class="kb"><img src="{{FINAL_IMAGE}}" alt="" /></div>
+      <div id="finale-copy">
+        <div id="finale-title" class="copy">{{FINAL_TITLE}}</div>
+        <div id="finale-author" class="copy">{{FINAL_AUTHOR}}</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ── 把「封面/碎片.png」切成 15 块不规则玻璃碎片 ──
+       5x5 带扰动的共享顶点网格 → 16 个不规则四边形单元，
+       再把右下两个相邻单元合并为一块，得到 15 块，边缘完全吻合。 */
+    (function buildShards() {
+      var baseX = [0, 24, 50, 76, 100];
+      var baseY = [0, 26, 51, 74, 100];
+      function rnd(s) { var x = Math.sin(s * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+      function jit(a, b) { return (rnd(a * 13 + b * 7 + 1) - 0.5) * 7; }
+
+      var V = [];
+      for (var r = 0; r <= 4; r++) {
+        V[r] = [];
+        for (var c = 0; c <= 4; c++) {
+          var x = baseX[c] + (c === 0 || c === 4 ? 0 : jit(r, c));
+          var y = baseY[r] + (r === 0 || r === 4 ? 0 : jit(c + 5, r));
+          V[r][c] = { x: x, y: y };
+        }
+      }
+
+      var polys = [];
+      for (var r2 = 0; r2 < 4; r2++) {
+        for (var c2 = 0; c2 < 4; c2++) {
+          if (r2 === 3 && c2 === 2) {
+            // 合并 (3,2) 与 (3,3)：取外轮廓六点
+            polys.push([V[3][2], V[3][3], V[3][4], V[4][4], V[4][3], V[4][2]]);
+            c2++; // 跳过 (3,3)
+          } else {
+            polys.push([V[r2][c2], V[r2][c2 + 1], V[r2 + 1][c2 + 1], V[r2 + 1][c2]]);
+          }
+        }
+      }
+
+      var host = document.getElementById('shards');
+      polys.forEach(function (pts, i) {
+        var el = document.createElement('div');
+        el.className = 'shard';
+        el.dataset.index = i;
+        el.style.clipPath = 'polygon(' + pts.map(function (p) {
+          return p.x.toFixed(2) + '% ' + p.y.toFixed(2) + '%';
+        }).join(', ') + ')';
+        var cx = pts.reduce(function (s, p) { return s + p.x; }, 0) / pts.length;
+        var cy = pts.reduce(function (s, p) { return s + p.y; }, 0) / pts.length;
+        el.dataset.cx = cx;
+        el.dataset.cy = cy;
+        var glint = document.createElement('div');
+        glint.className = 'glint';
+        el.appendChild(glint);
+        host.appendChild(el);
+      });
+    })();
+  </script>
+
+  <script>
+    var tl = gsap.timeline({ paused: true });
+
+    /* ── 0 – 1.07s：碎片从不同方向飞来，拼成完整画面 ── */
+    document.querySelectorAll('#shards .shard').forEach(function (el, i) {
+      var cx = parseFloat(el.dataset.cx), cy = parseFloat(el.dataset.cy);
+      var dx = cx - 50, dy = cy - 50;
+      var len = Math.hypot(dx, dy) || 1;
+      function r(s) { var x = Math.sin((s + i * 31.7) * 91.3 + 17.9) * 43758.5453; return x - Math.floor(x); }
+      var dist = 340 + r(1) * 280;
+      var ox = dx / len * dist + (r(2) - 0.5) * 200;
+      var oy = dy / len * dist + (r(3) - 0.5) * 200;
+      var rot = (r(4) - 0.5) * 76;
+      var scale = 1.14 + r(5) * 0.24;
+      var start = r(6) * 0.20;
+      var dur = 0.72 + r(7) * 0.14;
+
+      gsap.set(el, { transformOrigin: cx + '% ' + cy + '%' });
+      tl.fromTo(el,
+        { x: ox, y: oy, rotation: rot, scale: scale, opacity: 0.12 },
+        { x: 0, y: 0, rotation: 0, scale: 1, opacity: 1, duration: dur, ease: 'power3.out' },
+        start
+      );
+      // 玻璃高光随拼合逐渐消退，最终是一张完整画面
+      tl.to(el.querySelector('.glint'), { opacity: 0, duration: 0.22, ease: 'none' }, 0.82);
+    });
+
+    tl.fromTo('#opening-copy', { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.26, ease: 'power2.out' }, 0.14);
+    tl.to('#opening-copy', { opacity: 0, duration: 0.12, ease: 'none' }, 0.95);
+
+    /* ── 1.08 – 2.13s：6 本封面，轻微放大 + 下移进入，向上淡出 ── */
+    var PAGE = 0.175, T0 = 1.08;
+    for (var i = 1; i <= 6; i++) {
+      var id = '#book-0' + i;
+      var t = T0 + (i - 1) * PAGE;
+      tl.fromTo(id,
+        { scale: 1.10, y: 48, opacity: 0 },
+        { scale: 1, y: 0, opacity: 1, duration: 0.07, ease: 'power2.out' },
+        t
+      );
+      tl.to(id, { y: -48, scale: 0.985, opacity: 0, duration: 0.105, ease: 'power2.in' }, t + 0.07);
+    }
+
+    /* ── 2.38 – 4.25s：本期书籍画面，全程缓慢放大并停留到结束 ── */
+    tl.fromTo('#kb-final', { scale: 1, x: 0, y: 0 }, { scale: 1.12, duration: 1.87, ease: 'none' }, 2.38);
+    tl.fromTo('#finale-copy', { opacity: 0, y: -14 }, { opacity: 1, y: 0, duration: 0.28, ease: 'power2.out' }, 2.38);
+
+    window.__timelines = window.__timelines || {};
+    window.__timelines['intro'] = tl;
+
+    /* HyperFrames 渲染时不带查询参数 → 时间线 paused，由框架 seek 控制；
+       本地直接打开时可用 ?t=1.5 定位到指定秒，便于逐帧检查。 */
+    var q = new URLSearchParams(location.search);
+    tl.seek(q.has('t') ? parseFloat(q.get('t')) : 0);
+  </script>
+</template>
